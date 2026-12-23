@@ -570,6 +570,136 @@
         }
 
         .hidden { display: none !important; }
+
+        /* Campos de formulário e botão secundário */
+        input {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #f5b700;
+            box-shadow: 0 0 0 2px rgba(245, 183, 0, 0.35);
+        }
+
+        button.secondary {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #f8fafc;
+        }
+
+        /* Garante rolagem interna se o teclado do telemóvel cobrir parte do ecrã */
+        #welcomeScreen > div,
+        #authScreen > div,
+        #cadastroModal > div,
+        .modal-box {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Ajustes específicos para telemóvel / Android (ecrãs até 640px) */
+        @media (max-width: 640px) {
+            header {
+                padding: 8px 10px;
+            }
+
+            .brand {
+                font-size: 1rem;
+            }
+
+            .score-pill,
+            .badge {
+                font-size: 0.72rem;
+                padding: 4px 8px;
+            }
+
+            .center-zone {
+                gap: 12px;
+            }
+
+            .discard-box {
+                min-width: 122px;
+                min-height: 96px;
+                padding: 4px 8px;
+            }
+
+            .playing-card {
+                width: 58px;
+                height: 84px;
+                padding: 3px 4px;
+                border-radius: 7px;
+            }
+
+            .card-rank {
+                font-size: 0.82rem;
+            }
+
+            .card-suit-sm {
+                font-size: 0.7rem;
+            }
+
+            .card-center {
+                font-size: 1.2rem;
+            }
+
+            .card-back {
+                width: 52px;
+                height: 76px;
+            }
+
+            .meld-card {
+                width: 40px;
+                height: 58px;
+                margin-left: -18px;
+            }
+
+            .meld-card .card-rank {
+                font-size: 0.68rem;
+            }
+
+            .meld-card .card-suit-sm {
+                font-size: 0.58rem;
+            }
+
+            .meld-card .card-center {
+                font-size: 0.9rem;
+            }
+
+            .actions-row {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                gap: 6px;
+            }
+
+            .actions-row button {
+                min-height: 38px;
+                width: 100%;
+                padding: 6px 8px;
+            }
+
+            .fan-hand-wrapper {
+                min-height: 136px;
+                padding: 22px 8px 10px;
+                justify-content: flex-start;
+            }
+
+            .fan-hand {
+                height: 98px;
+                margin: 0 auto;
+            }
+
+            input {
+                font-size: 16px;
+                min-height: 40px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -951,10 +1081,10 @@
             return shuffle(deck);
         }
 
- function irParaLogin() {
-  document.getElementById('welcomeScreen').style.display = 'none';
-  document.getElementById('authScreen').style.display = 'flex';
-}
+        function irParaLogin() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('authScreen').style.display = 'flex';
+        }
 
         function initGame() {
             if (aiTimer) {
@@ -1073,131 +1203,131 @@
         }
 
         let currentUser = null;
-  const LOCAL_USERS_KEY = 'buraco_usuarios_teste_v1';
+        const LOCAL_USERS_KEY = 'buraco_usuarios_teste_v1';
 
-  function lerUsuariosLocais() {
-    try {
-      return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
-    } catch (e) {
-      return [];
-    }
-  }
+        function lerUsuariosLocais() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
 
-  function salvarUsuariosLocais(lista) {
-    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(lista));
-  }
+        function salvarUsuariosLocais(lista) {
+            localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(lista));
+        }
 
-  function validarEmailLocal(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-  }
+        function validarEmailLocal(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+        }
 
-  function normalizarLocal(txt) {
-    return String(txt || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  }
+        function normalizarLocal(txt) {
+            return String(txt || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
 
-  window.abrirModalCadastro = function () {
-    const errEl = document.getElementById('cadErro');
-    const modalEl = document.getElementById('cadastroModal');
-    if (errEl) errEl.textContent = '';
-    if (modalEl) modalEl.style.display = 'flex';
-  };
+        window.abrirModalCadastro = function () {
+            const errEl = document.getElementById('cadErro');
+            const modalEl = document.getElementById('cadastroModal');
+            if (errEl) errEl.textContent = '';
+            if (modalEl) modalEl.style.display = 'flex';
+        };
 
-  window.fecharModalCadastro = function () {
-    const modalEl = document.getElementById('cadastroModal');
-    if (modalEl) modalEl.style.display = 'none';
-  };
+        window.fecharModalCadastro = function () {
+            const modalEl = document.getElementById('cadastroModal');
+            if (modalEl) modalEl.style.display = 'none';
+        };
 
-  function entrarComUsuario(user) {
-    currentUser = user;
-    const playerInput = document.getElementById('playerName');
-    if (playerInput) playerInput.value = user.apelido;
-    fecharModalCadastro();
-    const authEl = document.getElementById('authScreen');
-    if (authEl) authEl.style.display = 'none';
-    if (typeof initGame === 'function') initGame();
-  }
+        function entrarComUsuario(user) {
+            currentUser = user;
+            const playerInput = document.getElementById('playerName');
+            if (playerInput) playerInput.value = user.apelido;
+            fecharModalCadastro();
+            const authEl = document.getElementById('authScreen');
+            if (authEl) authEl.style.display = 'none';
+            if (typeof initGame === 'function') initGame();
+        }
 
-  window.fazerLogin = function () {
-    const identificador = normalizarLocal(document.getElementById('loginId')?.value);
-    const senha = String(document.getElementById('loginSenha')?.value || '');
-    const erroBox = document.getElementById('loginErro');
+        window.fazerLogin = function () {
+            const identificador = normalizarLocal(document.getElementById('loginId')?.value);
+            const senha = String(document.getElementById('loginSenha')?.value || '');
+            const erroBox = document.getElementById('loginErro');
 
-    if (!identificador || !senha) {
-      if (erroBox) erroBox.textContent = 'Informe seu e-mail/apelido e sua senha.';
-      return;
-    }
+            if (!identificador || !senha) {
+                if (erroBox) erroBox.textContent = 'Informe seu e-mail/apelido e sua senha.';
+                return;
+            }
 
-    const usuarios = lerUsuariosLocais();
-    const encontrado = usuarios.find(
-      u => normalizarLocal(u.email) === identificador || normalizarLocal(u.apelido) === identificador
-    );
+            const usuarios = lerUsuariosLocais();
+            const encontrado = usuarios.find(
+                u => normalizarLocal(u.email) === identificador || normalizarLocal(u.apelido) === identificador
+            );
 
-    if (!encontrado) {
-      if (erroBox) erroBox.textContent = 'Usuário não encontrado. Clique em "Criar Cadastro".';
-      return;
-    }
+            if (!encontrado) {
+                if (erroBox) erroBox.textContent = 'Usuário não encontrado. Clique em "Criar Cadastro".';
+                return;
+            }
 
-    if (encontrado.senha !== senha) {
-      if (erroBox) erroBox.textContent = 'Senha incorreta.';
-      return;
-    }
+            if (encontrado.senha !== senha) {
+                if (erroBox) erroBox.textContent = 'Senha incorreta.';
+                return;
+            }
 
-    if (erroBox) erroBox.textContent = '';
-    entrarComUsuario({ nome: encontrado.nome, apelido: encontrado.apelido, email: encontrado.email });
-  };
+            if (erroBox) erroBox.textContent = '';
+            entrarComUsuario({ nome: encontrado.nome, apelido: encontrado.apelido, email: encontrado.email });
+        };
 
-  window.enviarCadastro = function () {
-    const nome = String(document.getElementById('cadNome')?.value || '').trim();
-    const apelido = String(document.getElementById('cadApelido')?.value || '').trim();
-    const email = String(document.getElementById('cadEmail')?.value || '').trim().toLowerCase();
-    const senha = String(document.getElementById('cadSenha')?.value || '');
-    const erroBox = document.getElementById('cadErro');
+        window.enviarCadastro = function () {
+            const nome = String(document.getElementById('cadNome')?.value || '').trim();
+            const apelido = String(document.getElementById('cadApelido')?.value || '').trim();
+            const email = String(document.getElementById('cadEmail')?.value || '').trim().toLowerCase();
+            const senha = String(document.getElementById('cadSenha')?.value || '');
+            const erroBox = document.getElementById('cadErro');
 
-    if (nome.length < 2) {
-      if (erroBox) erroBox.textContent = 'Informe seu nome (mínimo 2 letras).';
-      return;
-    }
-    if (apelido.length < 2) {
-      if (erroBox) erroBox.textContent = 'Informe um apelido (mínimo 2 caracteres).';
-      return;
-    }
-    if (normalizarLocal(nome) === normalizarLocal(apelido)) {
-      if (erroBox) erroBox.textContent = 'O apelido deve ser diferente do nome.';
-      return;
-    }
-    if (!validarEmailLocal(email)) {
-      if (erroBox) erroBox.textContent = 'Informe um e-mail válido (ex.: nome@dominio.com).';
-      return;
-    }
-    if (senha.length < 4) {
-      if (erroBox) erroBox.textContent = 'A senha deve ter pelo menos 4 caracteres.';
-      return;
-    }
+            if (nome.length < 2) {
+                if (erroBox) erroBox.textContent = 'Informe seu nome (mínimo 2 letras).';
+                return;
+            }
+            if (apelido.length < 2) {
+                if (erroBox) erroBox.textContent = 'Informe um apelido (mínimo 2 caracteres).';
+                return;
+            }
+            if (normalizarLocal(nome) === normalizarLocal(apelido)) {
+                if (erroBox) erroBox.textContent = 'O apelido deve ser diferente do nome.';
+                return;
+            }
+            if (!validarEmailLocal(email)) {
+                if (erroBox) erroBox.textContent = 'Informe um e-mail válido (ex.: nome@dominio.com).';
+                return;
+            }
+            if (senha.length < 4) {
+                if (erroBox) erroBox.textContent = 'A senha deve ter pelo menos 4 caracteres.';
+                return;
+            }
 
-    const usuarios = lerUsuariosLocais();
-    const nomeNorm = normalizarLocal(nome);
-    const apelidoNorm = normalizarLocal(apelido);
+            const usuarios = lerUsuariosLocais();
+            const nomeNorm = normalizarLocal(nome);
+            const apelidoNorm = normalizarLocal(apelido);
 
-    for (const u of usuarios) {
-      if (normalizarLocal(u.email) === email) {
-        if (erroBox) erroBox.textContent = 'Já existe um cadastro com este e-mail.';
-        return;
-      }
-      if (normalizarLocal(u.nome) === nomeNorm) {
-        if (erroBox) erroBox.textContent = 'Já existe um jogador cadastrado com este nome.';
-        return;
-      }
-      if (normalizarLocal(u.apelido) === apelidoNorm) {
-        if (erroBox) erroBox.textContent = 'Já existe um jogador cadastrado com este apelido.';
-        return;
-      }
-    }
+            for (const u of usuarios) {
+                if (normalizarLocal(u.email) === email) {
+                    if (erroBox) erroBox.textContent = 'Já existe um cadastro com este e-mail.';
+                    return;
+                }
+                if (normalizarLocal(u.nome) === nomeNorm) {
+                    if (erroBox) erroBox.textContent = 'Já existe um jogador cadastrado com este nome.';
+                    return;
+                }
+                if (normalizarLocal(u.apelido) === apelidoNorm) {
+                    if (erroBox) erroBox.textContent = 'Já existe um jogador cadastrado com este apelido.';
+                    return;
+                }
+            }
 
-    usuarios.push({ nome, apelido, email, senha });
-    salvarUsuariosLocais(usuarios);
-    if (erroBox) erroBox.textContent = '';
-    entrarComUsuario({ nome, apelido, email });
-  };
+            usuarios.push({ nome, apelido, email, senha });
+            salvarUsuariosLocais(usuarios);
+            if (erroBox) erroBox.textContent = '';
+            entrarComUsuario({ nome, apelido, email });
+        };
 
         function getCanastraStatus(meld) {
             if (meld.cards.length < 7) return null;
@@ -1789,10 +1919,17 @@
                 selBadge.classList.add('hidden');
             }
 
+            const isMobile = window.innerWidth <= 640;
             const total = state.playerHand.length;
-            const maxAngle = Math.min(24, Math.max(6, total * 1.9));
-            const arcDepth = Math.min(20, Math.max(6, total * 1.4));
-            const overlap = total > 14 ? -34 : total > 10 ? -28 : -22;
+            const maxAngle = isMobile
+                ? Math.min(14, Math.max(4, total * 1.2))
+                : Math.min(24, Math.max(6, total * 1.9));
+            const arcDepth = isMobile
+                ? Math.min(12, Math.max(4, total * 0.9))
+                : Math.min(20, Math.max(6, total * 1.4));
+            const overlap = isMobile
+                ? (total > 13 ? -34 : total > 9 ? -30 : -26)
+                : (total > 14 ? -34 : total > 10 ? -28 : -22);
 
             document.getElementById('playerHand').innerHTML = state.playerHand.map((c, idx) => {
                 const isSelected = state.selectedIds.has(c.id);
