@@ -671,17 +671,24 @@
                 font-size: 0.9rem;
             }
 
+            header button {
+                padding: 5px 8px;
+                font-size: 0.68rem;
+                min-height: 30px;
+            }
+
             .actions-row {
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
                 width: 100%;
-                gap: 6px;
+                gap: 5px;
             }
 
             .actions-row button {
-                min-height: 38px;
+                min-height: 32px;
                 width: 100%;
-                padding: 6px 8px;
+                padding: 5px 6px;
+                font-size: 0.68rem;
             }
 
             .fan-hand-wrapper {
@@ -852,7 +859,7 @@
             <div class="score-pill">Você: <strong id="playerScoreUI" class="player">0</strong> pts</div>
             <div class="score-pill">IA: <strong id="aiScoreUI" class="ai">0</strong> pts</div>
             <button type="button" class="btn-slate" onclick="openRulesModal()">Regras</button>
-            <button type="button" class="btn-amber" onclick="initGame()">Reiniciar Jogo</button>
+            <button type="button" class="btn-amber" onclick="initGame()">Reiniciar</button>
         </div>
     </header>
 
@@ -926,13 +933,13 @@
                         <span id="selectedCount" class="tag hidden" style="background:rgba(245,158,11,0.25);color:#fcd34d;">0 selecionada(s)</span>
                     </div>
                     <div class="actions-row">
-                        <button type="button" id="btnDrawDeck" class="btn-emerald" onclick="playerDrawDeck()">Comprar Monte</button>
-                        <button type="button" id="btnDrawDiscard" class="btn-orange" onclick="playerDrawDiscard()">Pegar Lixo (Todo)</button>
-                        <button type="button" id="btnMeld" class="btn-sky" onclick="playerCreateMeld()">Baixar Jogo</button>
-                        <button type="button" id="btnAddMeld" class="btn-amber" onclick="playerAddToMarkedMeld()">Encaixar no Jogo Marcado</button>
+                        <button type="button" id="btnDrawDeck" class="btn-emerald" onclick="playerDrawDeck()">Monte</button>
+                        <button type="button" id="btnDrawDiscard" class="btn-orange" onclick="playerDrawDiscard()">Pegar Lixo</button>
+                        <button type="button" id="btnMeld" class="btn-sky" onclick="playerCreateMeld()">Baixar</button>
+                        <button type="button" id="btnAddMeld" class="btn-amber" onclick="playerAddToMarkedMeld()">Encaixar</button>
                         <button type="button" id="btnDiscard" class="btn-rose" onclick="playerDiscardSelected()">Descartar</button>
-                        <button type="button" class="btn-slate" onclick="sortHand('suit')">Ordenar Naipe</button>
-                        <button type="button" class="btn-slate" onclick="sortHand('rank')">Ordenar Valor</button>
+                        <button type="button" class="btn-slate" onclick="sortHand('suit')">Naipe</button>
+                        <button type="button" class="btn-slate" onclick="sortHand('rank')">Valor</button>
                     </div>
                 </div>
                 <div class="fan-hand-wrapper">
