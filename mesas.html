@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buraco Fechado - Mesas Livres</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 25%, #16653e 0%, #0b3b24 70%, #052113 100%);
+            color: #f8fafc;
+            padding: 16px;
+        }
+        .wrap { max-width: 980px; margin: 0 auto; }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+        }
+        .title { font-size: 1.2rem; font-weight: 800; color: #fcd34d; }
+        .user-info { font-size: 0.85rem; color: #d1fae5; }
+        .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+        }
+        button:hover { filter: brightness(1.08); }
+        .btn-green { background: #059669; }
+        .btn-amber { background: #d97706; }
+        .btn-slate { background: #334155; }
+        .btn-rose { background: #e11d48; }
+
+        .info-box {
+            background: rgba(0, 0, 0, 0.34);
+            border: 1px solid rgba(252, 211, 77, 0.35);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            color: #fef3c7;
+            margin-bottom: 14px;
+            line-height: 1.45;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .filter-btn.active { outline: 2px solid #facc15; }
+
+        .create-panel {
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+        label { display: block; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 4px; }
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #0f172a;
+            font-size: 0.85rem;
+        }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 12px;
+        }
+        .room-card {
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .room-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .room-name { font-size: 0.98rem; font-weight: 800; color: #fcd34d; }
+        .pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(5, 150, 105, 0.35);
+            color: #a7f3d0;
+            border: 1px solid rgba(52, 211, 153, 0.45);
+        }
+        .room-meta { font-size: 0.78rem; color: #e2e8f0; }
+        .room-players { font-size: 0.74rem; color: #cbd5e1; }
+        .room-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <div>
+                <div class="title">♠ Mesas Livres - Buraco Fechado</div>
+                <div id="userGreeting" class="user-info">Carregando jogador...</div>
+            </div>
+            <div class="top-actions">
+                <button type="button" class="btn-slate" onclick="window.location.href='jogo-pc.html'">Layout PC</button>
+                <button type="button" class="btn-slate" onclick="window.location.href='jogo-android.html'">Layout Android</button>
+                <button type="button" class="btn-rose" onclick="deslogarUsuario('Você saiu da conta.')">Sair</button>
+            </div>
+        </header>
+
+        <div class="info-box">
+            <strong>Como funcionam as mesas e o tempo:</strong> escolha mesas de <strong>2</strong> ou <strong>4</strong> jogadores (<strong>Bot vs Jogador</strong> ou <strong>Jogador vs Jogador</strong>). Cada jogador tem <strong>30s</strong> para compra e jogada/descarte (ou <strong>45s</strong> se pegar o lixo). Se o tempo acabar, a vez passa automaticamente. Após <strong>5 minutos sem atividade</strong>, a conta é desconectada. <em>(Nota: neste site estático no Render, partidas simultâneas entre aparelhos diferentes precisam de um servidor WebSocket/backend conectado; aqui você testa as salas e turnos no navegador.)</em>
+        </div>
+
+        <div class="filters">
+            <button type="button" class="btn-slate filter-btn active" data-filter="all" onclick="setFilter('all', this)">Todas as Mesas</button>
+            <button type="button" class="btn-slate filter-btn" data-filter="2" onclick="setFilter('2', this)">Mesas de 2</button>
+            <button type="button" class="btn-slate filter-btn" data-filter="4" onclick="setFilter('4', this)">Mesas de 4</button>
+            <button type="button" class="btn-slate filter-btn" data-filter="bot" onclick="setFilter('bot', this)">Bot vs Jogador</button>
+            <button type="button" class="btn-slate filter-btn" data-filter="pvp" onclick="setFilter('pvp', this)">Jogador vs Jogador</button>
+        </div>
+
+        <div class="create-panel">
+            <div>
+                <label for="newRoomName">Nome da nova mesa</label>
+                <input id="newRoomName" type="text" placeholder="Ex.: Mesa da Tarde" />
+            </div>
+            <div>
+                <label for="newRoomCap">Jogadores na mesa</label>
+                <select id="newRoomCap">
+                    <option value="2">2 Jogadores</option>
+                    <option value="4">4 Jogadores</option>
+                </select>
+            </div>
+            <div>
+                <label for="newRoomMode">Tipo de partida</label>
+                <select id="newRoomMode">
+                    <option value="bot">Bot vs Jogador</option>
+                    <option value="pvp">Jogador vs Jogador</option>
+                </select>
+            </div>
+            <div>
+                <button type="button" class="btn-amber" style="width:100%;padding:9px;" onclick="handleCriarMesa()">Criar Mesa</button>
+            </div>
+        </div>
+
+        <div id="roomsGrid" class="rooms-grid"></div>
+    </div>
+
+    <script src="buraco-core.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let currentSession = null;
+
+        (function bootLobby() {
+            currentSession = getSessao();
+            if (!currentSession || !currentSession.user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            iniciarMonitorInatividade();
+            document.getElementById('userGreeting').textContent =
+                `Jogador: ${currentSession.user.apelido} (${currentSession.user.email})`;
+            renderMesas();
+        })();
+
+        function setFilter(filter, btnEl) {
+            registrarAtividade();
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderMesas();
+        }
+
+        function handleCriarMesa() {
+            registrarAtividade();
+            const nome = document.getElementById('newRoomName').value;
+            const cap = document.getElementById('newRoomCap').value;
+            const modo = document.getElementById('newRoomMode').value;
+            const criada = criarNovaMesa(nome, cap, modo, currentSession.user.apelido);
+            document.getElementById('newRoomName').value = '';
+            renderMesas();
+            entrarNaMesa(criada.id, currentSession.user.apelido, 'pc');
+        }
+
+        function renderMesas() {
+            const mesas = lerMesas();
+            const filtradas = mesas.filter(m => {
+                if (currentFilter === '2') return m.capacidade === 2;
+                if (currentFilter === '4') return m.capacidade === 4;
+                if (currentFilter === 'bot') return m.modo === 'bot';
+                if (currentFilter === 'pvp') return m.modo === 'pvp';
+                return true;
+            });
+
+            const grid = document.getElementById('roomsGrid');
+            grid.innerHTML = filtradas.map(m => {
+                const modoLabel = m.modo === 'bot'
+                    ? (m.capacidade === 2 ? 'Bot vs Jogador (2P)' : 'Bots vs Jogador (4P)')
+                    : (m.capacidade === 2 ? 'Jogador vs Jogador (2P)' : 'Jogadores Simultâneos (4P)');
+                return `
+                    <div class="room-card">
+                        <div class="room-top">
+                            <span class="room-name">${m.nome}</span>
+                            <span class="pill">${m.ocupados}/${m.capacidade} lugares</span>
+                        </div>
+                        <div class="room-meta"><strong>Modo:</strong> ${modoLabel}</div>
+                        <div class="room-players"><strong>Na mesa:</strong> ${m.jogadores.join(', ')}</div>
+                        <div class="room-actions">
+                            <button type="button" class="btn-green" onclick="entrarNaMesa('${m.id}', '${currentSession.user.apelido}', 'pc')">Entrar (PC)</button>
+                            <button type="button" class="btn-amber" onclick="entrarNaMesa('${m.id}', '${currentSession.user.apelido}', 'android')">Entrar (Android)</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
