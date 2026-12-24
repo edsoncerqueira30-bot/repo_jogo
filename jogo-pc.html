@@ -3,358 +3,448 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buraco Fechado - Mesa PC</title>
+    <title>Buraco - PC</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: radial-gradient(circle at 50% 35%, #16653e 0%, #0b3b24 72%, #052113 100%);
+            background: #1f2421;
             color: #f8fafc;
-            user-select: none;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            user-select: none;
         }
-        header {
-            background: rgba(0, 0, 0, 0.55);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            padding: 10px 18px;
+        /* Barra superior clássica estilo sala de jogos */
+        .top-strip {
+            background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+            border-bottom: 2px solid #f59e0b;
+            padding: 6px 14px;
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             gap: 10px;
+            font-size: 0.78rem;
         }
-        .brand { font-size: 1.2rem; font-weight: 800; color: #fcd34d; }
-        .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .chip {
-            font-size: 0.76rem;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.12);
-        }
-        .timer-chip {
-            font-size: 0.82rem;
-            font-weight: 800;
-            padding: 4px 12px;
-            border-radius: 999px;
-            background: rgba(217, 119, 6, 0.35);
+        .strip-left { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #fef3c7; }
+        .strip-right { display: flex; align-items: center; gap: 6px; }
+        .timer-pill {
+            background: #0f172a;
             border: 1px solid #fbbf24;
             color: #fde68a;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.75rem;
         }
-        .timer-chip.danger {
-            background: rgba(225, 29, 72, 0.45);
-            border-color: #fda4af;
-            color: #ffe4e6;
+        .timer-pill.danger { background: #991b1b; border-color: #fecaca; color: #fff; }
+        .nav-btn {
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.28);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
         }
-        button {
-            border: none; border-radius: 8px; padding: 7px 12px;
-            font-size: 0.78rem; font-weight: 700; color: #fff; cursor: pointer;
-        }
-        button:hover:not(:disabled) { filter: brightness(1.08); }
-        button:disabled { opacity: 0.42; cursor: not-allowed; }
-        .btn-green { background: #059669; }
-        .btn-orange { background: #ea580c; }
-        .btn-sky { background: #0284c7; }
-        .btn-amber { background: #d97706; }
-        .btn-rose { background: #e11d48; }
-        .btn-slate { background: #334155; }
+        .nav-btn:hover { background: rgba(0,0,0,0.68); }
 
-        #statusBar {
-            max-width: 1260px; width: 100%; margin: 8px auto 0; padding: 8px 16px;
-            border-radius: 10px; background: rgba(0, 0, 0, 0.42);
-            border: 1px solid rgba(252, 211, 77, 0.35); color: #fef3c7;
-            font-size: 0.86rem; text-align: center;
-        }
-        .pc-layout {
-            flex: 1; max-width: 1340px; width: 100%; margin: 0 auto;
-            padding: 12px 16px 18px; display: grid; grid-template-columns: 1fr 290px; gap: 12px;
-        }
-        @media (max-width: 980px) { .pc-layout { grid-template-columns: 1fr; } }
-        .pc-main { display: flex; flex-direction: column; gap: 10px; }
-        .box {
-            background: rgba(0, 0, 0, 0.26); border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 14px; padding: 10px 12px;
-        }
-        .box-head {
-            display: flex; justify-content: space-between; align-items: center;
-            gap: 8px; margin-bottom: 8px; font-size: 0.86rem; font-weight: 800;
-        }
-        .center-piles {
-            display: flex; justify-content: center; align-items: center; gap: 28px; padding: 6px 0;
-        }
-        .pile-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .pile-lbl { font-size: 0.7rem; font-weight: 800; color: #fde68a; text-transform: uppercase; }
-        .card-back {
-            width: 66px; height: 96px; border-radius: 8px;
-            background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 6px, #1d4ed8 6px, #1d4ed8 12px);
-            border: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer;
-        }
-        .card-back-mini {
-            width: 24px; height: 36px; border-radius: 4px;
-            background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 3px, #2563eb 3px, #2563eb 6px);
-            border: 1px solid #e2e8f0; flex-shrink: 0;
-        }
-        .discard-box {
-            min-width: 158px; min-height: 118px; border-radius: 12px;
-            background: rgba(0, 0, 0, 0.28); border: 1.5px dashed rgba(255, 255, 255, 0.35);
-            display: flex; align-items: center; justify-content: center; padding: 6px 12px; cursor: pointer;
-        }
-        .playing-card {
-            width: 82px; height: 118px; background: #fff; border-radius: 9px;
-            border: 1.5px solid #cbd5e1; display: flex; flex-direction: column;
-            justify-content: space-between; padding: 5px 7px; position: relative;
-            flex-shrink: 0; cursor: pointer; transition: transform 0.16s ease;
-        }
-        .playing-card.red { color: #dc2626; }
-        .playing-card.black { color: #0f172a; }
-        .playing-card.selected { border: 2.5px solid #facc15; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.5); }
-        .card-corner { display: flex; flex-direction: column; line-height: 1; }
-        .card-corner.bottom { align-items: flex-end; transform: rotate(180deg); }
-        .card-rank { font-size: 0.98rem; font-weight: 800; }
-        .card-suit-sm { font-size: 0.82rem; }
-        .card-center { text-align: center; font-size: 1.6rem; line-height: 1; }
-        .wild-badge {
-            position: absolute; top: -7px; right: -7px;
-            background: #facc15; color: #0f172a; font-size: 0.62rem; font-weight: 900;
-            padding: 1px 5px; border-radius: 5px;
-        }
-        .melds-row { display: flex; flex-wrap: wrap; gap: 8px; min-height: 76px; align-items: center; }
-        .meld-group {
-            background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(255, 255, 255, 0.2);
-            border-radius: 10px; padding: 6px 8px; display: flex; align-items: center; cursor: pointer;
-        }
-        .meld-group.selected-meld { border: 2.5px solid #facc15; background: rgba(250, 204, 21, 0.16); }
-        .meld-card { width: 48px; height: 68px; margin-left: -22px; padding: 3px 4px; }
-        .meld-card:first-child { margin-left: 0; }
-        .meld-card .card-rank { font-size: 0.74rem; }
-        .meld-card .card-suit-sm { font-size: 0.66rem; }
-        .meld-card .card-center { font-size: 1.05rem; }
-        .canastra-badge { margin-left: 8px; font-size: 0.64rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
-        .canastra-badge.limpa { background: rgba(22, 163, 74, 0.4); color: #86efac; }
-        .canastra-badge.suja { background: rgba(202, 138, 4, 0.4); color: #fde047; }
-
-        .actions-bar { display: flex; flex-wrap: wrap; gap: 6px; }
-        .fan-scroll {
-            width: 100%; min-height: 170px; overflow-x: auto; padding: 28px 16px 14px;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .fan-hand { display: flex; align-items: center; height: 126px; }
-        .fan-slot {
+        /* Mesa verde horizontal */
+        .room-bg {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(ellipse at 50% 48%, #216e43 0%, #174f30 62%, #0e2f1d 100%);
+            border: 6px solid #2b2b2b;
             position: relative;
-            margin-left: var(--fan-overlap, -24px);
-            transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-angle, 0deg));
-            transform-origin: 50% 135%;
-            z-index: var(--fan-z, 1);
+            padding: 10px 14px;
+            gap: 8px;
+        }
+        /* Posição do Jogador Norte (Topo) */
+        .seat-box {
+            background: rgba(0, 0, 0, 0.68);
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.74rem;
+            line-height: 1.3;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .avatar-sq {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .seat-top {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .seat-top-cards { display: flex; }
+        .mini-back {
+            width: 26px;
+            height: 38px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 3px, #cbd5e1 3px, #cbd5e1 6px);
+            margin-left: -14px;
+        }
+        .mini-back:first-child { margin-left: 0; }
+
+        /* Corpo da mesa: Oeste | Feltro Central com Jogos | Leste */
+        .table-middle {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 145px 1fr 145px;
+            gap: 10px;
+            align-items: center;
+        }
+        .side-seat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .felt-center {
+            background: rgba(0, 0, 0, 0.16);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 280px;
+        }
+        .meld-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 76px;
+            align-items: flex-start;
+        }
+        .meld-group {
+            display: flex;
+            flex-direction: column;
+            background: rgba(0,0,0,0.22);
+            border-radius: 6px;
+            padding: 2px 2px 0;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+        }
+        .meld-group.selected-meld {
+            border-color: #facc15;
+            box-shadow: 0 0 8px rgba(250, 204, 21, 0.65);
+        }
+        .meld-cards-row { display: flex; align-items: center; }
+        .meld-card {
+            width: 34px;
+            height: 52px;
+            background: #fff;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            margin-left: -16px;
+            padding: 2px 3px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            line-height: 1;
+            font-weight: 800;
             flex-shrink: 0;
         }
-        .fan-slot:first-child { margin-left: 0; }
-        .fan-slot:hover { z-index: 80 !important; }
-        .fan-slot:hover .playing-card { transform: translateY(-14px); }
-        .fan-slot.is-selected .playing-card { transform: translateY(-22px) !important; }
+        .meld-card:first-child { margin-left: 0; }
+        .meld-card.red { color: #dc2626; }
+        .meld-card.black { color: #0f172a; }
+        .meld-card .rk { font-size: 0.72rem; }
+        .meld-card .st { font-size: 0.68rem; }
+        .bonus-tag {
+            width: 100%;
+            text-align: center;
+            font-size: 0.62rem;
+            font-weight: 900;
+            padding: 1px 4px;
+            background: #94a3b8;
+            color: #fef08a;
+            border-radius: 0 0 4px 4px;
+        }
+        .bonus-tag.limpa { background: #64748b; color: #fde047; }
+        .bonus-tag.suja { background: #78716c; color: #fef08a; }
 
-        .side-col { display: flex; flex-direction: column; gap: 10px; }
-        .side-title {
-            font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
-            color: #fcd34d; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            padding-bottom: 5px; margin-bottom: 8px;
+        .center-piles-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px;
+            border-top: 1px dashed rgba(255,255,255,0.16);
+            border-bottom: 1px dashed rgba(255,255,255,0.16);
         }
-        .stat-row { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 5px; }
-        .log-list { list-style: none; display: flex; flex-direction: column; gap: 5px; max-height: 300px; overflow-y: auto; font-size: 0.74rem; }
-        .log-list li { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 7px; padding: 5px 8px; }
-        .muted { font-size: 0.74rem; color: rgba(255, 255, 255, 0.55); font-style: italic; }
-        .modal {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
-            display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99;
+        .pile-click {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.34);
+            border: 1px solid rgba(255,255,255,0.24);
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.74rem;
         }
-        .modal.open { display: flex; }
-        .modal-box {
-            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
-            background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.22);
-            border-radius: 16px; padding: 20px; color: #f1f5f9;
+        .pile-click:hover { border-color: #facc15; }
+        .deck-card-ui {
+            width: 34px;
+            height: 48px;
+            border-radius: 4px;
+            border: 1.5px solid #e2e8f0;
+            background: repeating-linear-gradient(45deg, #d6d3d1, #d6d3d1 3px, #a8a29e 3px, #a8a29e 6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 0.78rem;
         }
-        .modal-box h2 { color: #fcd34d; margin-bottom: 10px; }
-        .modal-box ul { padding-left: 18px; font-size: 0.84rem; line-height: 1.45; color: #cbd5e1; }
-        </style>
+        .status-text {
+            font-size: 0.78rem;
+            color: #fef3c7;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Rodapé: placar no canto esquerdo + mão do jogador no centro + botões */
+        .bottom-area {
+            display: grid;
+            grid-template-columns: 185px 1fr 220px;
+            gap: 10px;
+            align-items: end;
+        }
+        .score-box {
+            background: rgba(0, 0, 0, 0.72);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.74rem;
+            line-height: 1.5;
+        }
+        .score-box .hdr {
+            font-weight: 800;
+            color: #fde68a;
+            border-bottom: 1px solid rgba(255,255,255,0.16);
+            padding-bottom: 3px;
+            margin-bottom: 4px;
+        }
+        .hand-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .hand-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            min-height: 92px;
+        }
+        .playing-card {
+            width: 58px;
+            height: 86px;
+            background: #fff;
+            border-radius: 7px;
+            border: 1.5px solid #cbd5e1;
+            margin-left: -18px;
+            padding: 4px 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+            transition: transform 0.14s ease;
+        }
+        .playing-card:first-child { margin-left: 0; }
+        .playing-card:hover { transform: translateY(-10px); z-index: 25; }
+        .playing-card.red { color: #dc2626; }
+        .playing-card.black { color: #0f172a; }
+        .playing-card.selected {
+            transform: translateY(-16px);
+            border: 2.5px solid #facc15;
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55);
+            z-index: 30;
+        }
+        .card-corner { display: flex; flex-direction: column; line-height: 1; }
+        .card-corner.bottom { align-items: flex-end; transform: rotate(180deg); }
+        .card-rank { font-size: 0.9rem; font-weight: 800; }
+        .card-suit-sm { font-size: 0.74rem; }
+        .card-center { text-align: center; font-size: 1.35rem; line-height: 1; }
+        .wild-badge {
+            position: absolute; top: -6px; right: -6px;
+            background: #facc15; color: #0f172a;
+            font-size: 0.58rem; font-weight: 900; padding: 1px 4px; border-radius: 4px;
+        }
+        .actions-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        .act-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 7px 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+        }
+        .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .b-green { background: #16a34a; }
+        .b-orange { background: #ea580c; }
+        .b-blue { background: #0284c7; }
+        .b-amber { background: #d97706; }
+        .b-red { background: #dc2626; }
+        .b-slate { background: #334155; }
+        .muted { font-size: 0.7rem; color: rgba(255,255,255,0.52); font-style: italic; }
+        @media (max-width: 900px) {
+            .table-middle, .bottom-area { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <div class="meta-row">
-            <div class="brand">♠ Buraco Fechado - Mesa PC</div>
-            <span id="roomBadge" class="chip">Mesa...</span>
-            <span id="turnTimer" class="timer-chip">Tempo: 30s</span>
+    <div class="top-strip">
+        <div class="strip-left">
+            <span>♠ BURACO</span>
+            <span id="roomTitle">Mesa PC</span>
         </div>
-        <div class="meta-row">
-            <span class="chip">Você: <strong id="pScore">0</strong></span>
-            <span class="chip">Rival: <strong id="aiScore">0</strong></span>
-            <button type="button" class="btn-slate" onclick="window.location.href='mesas.html'">Mesas</button>
-            <button type="button" class="btn-slate" onclick="openRules()">Regras</button>
-            <button type="button" class="btn-amber" onclick="initMatch()">Reiniciar</button>
-            <button type="button" class="btn-rose" onclick="deslogarUsuario('Você saiu da conta.')">Sair</button>
+        <div class="strip-right">
+            <span id="turnTimer" class="timer-pill">Tempo: 30s</span>
+            <button class="nav-btn" onclick="window.location.href='mesas.html'">Mesas</button>
+            <button class="nav-btn" onclick="initMatch()">Reiniciar</button>
+            <button class="nav-btn" onclick="deslogarUsuario('Você saiu da conta.')">Sair</button>
         </div>
-    </header>
-
-    <div id="statusBar">Iniciando mesa...</div>
-
-    <div class="pc-layout">
-        <main class="pc-main" style="">
-            <section class="box">
-                <div class="box-head">
-                    <span id="rivalLabel" style="color:#7dd3fc;">🤖 Rival</span>
-                    <span id="rivalCardsCount" class="chip">11 cartas</span>
-                </div>
-                <div id="aiMelds" class="melds-row"><span class="muted">Nenhum jogo na mesa.</span></div>
-            </section>
-
-            <section class="box center-piles">
-                <div class="pile-item">
-                    <span class="pile-lbl">Mortos (<span id="mortosCount">2</span>)</span>
-                    <div id="mortosRow" style="display:flex;gap:4px;"></div>
-                </div>
-                <div class="pile-item">
-                    <span class="pile-lbl">Monte (<span id="deckCount">60</span>)</span>
-                    <div class="card-back" onclick="drawDeck()">🂠</div>
-                </div>
-                <div class="pile-item">
-                    <span class="pile-lbl">Lixo (<span id="discardCount">1</span>)</span>
-                    <div id="discardArea" class="discard-box" onclick="drawDiscard()"></div>
-                </div>
-            </section>
-
-            <section class="box">
-                <div class="box-head">
-                    <span style="color:#fcd34d;">Seus Jogos</span>
-                    <span id="markedLabel" class="chip">Nenhum marcado</span>
-                </div>
-                <div id="playerMelds" class="melds-row"><span class="muted">Você ainda não baixou jogos.</span></div>
-            </section>
-
-            <section class="box">
-                <div class="box-head">
-                    <span>Sua Mão (<span id="handCount">0</span>)</span>
-                    <span id="selCount" class="chip">0 sel.</span>
-                </div>
-                <div class="actions-bar">
-                    <button type="button" id="btnMonte" class="btn-green" onclick="drawDeck()">Monte</button>
-                    <button type="button" id="btnLixo" class="btn-orange" onclick="drawDiscard()">Pegar Lixo</button>
-                    <button type="button" id="btnBaixar" class="btn-sky" onclick="createMeld()">Baixar</button>
-                    <button type="button" id="btnEncaixar" class="btn-amber" onclick="addToMarked()">Encaixar</button>
-                    <button type="button" id="btnDescartar" class="btn-rose" onclick="discardSelected()">Descartar</button>
-                    <button type="button" class="btn-slate" onclick="sortHand('suit')">Naipe</button>
-                    <button type="button" class="btn-slate" onclick="sortHand('rank')">Valor</button>
-                </div>
-                <div class="fan-scroll">
-                    <div id="playerHand" class="fan-hand"></div>
-                </div>
-            </section>
-        </main>
-
-        <aside class="side-col" style="">
-            <section class="box">
-                <div class="side-title">Status e Regras de Tempo</div>
-                <div class="stat-row"><span>Turno normal:</span><strong>30s</strong></div>
-                <div class="stat-row"><span>Após pegar lixo:</span><strong>45s</strong></div>
-                <div class="stat-row"><span>Inatividade p/ sair:</span><strong>5 min</strong></div>
-                <div class="stat-row"><span>Seu Morto:</span><strong id="pMortoTxt">Não</strong></div>
-                <div class="stat-row"><span>Rival Morto:</span><strong id="aiMortoTxt">Não</strong></div>
-            </section>
-            <section class="box">
-                <div class="side-title">Histórico</div>
-                <ul id="logList" class="log-list"></ul>
-            </section>
-        </aside>
     </div>
 
-    <div id="rulesModal" class="modal" onclick="if(event.target===this) closeRules()">
-        <div class="modal-box">
-            <h2>Regras do Buraco Fechado</h2>
-            <ul>
-                <li>2 baralhos (104 cartas), 2 mortos de 11 cartas e cartas <strong>2</strong> como coringa.</li>
-                <li>Apenas sequências do mesmo naipe com 3+ cartas; canastras têm 7+ cartas (limpa ou suja).</li>
-                <li><strong>30 segundos</strong> para comprar e jogar/descartar; <strong>45 segundos</strong> se pegar o lixo. Se o tempo acabar, passa a vez.</li>
-                <li>Sem atividade por <strong>5 minutos</strong>, você é deslogado automaticamente.</li>
-            </ul>
-            <div style="margin-top:12px;text-align:right;">
-                <button type="button" class="btn-amber" onclick="closeRules()">Fechar</button>
+    <div class="room-bg">
+        <!-- Assento Norte (Rival / Parceiro) -->
+        <div class="seat-top">
+            <div class="seat-box">
+                <div class="avatar-sq">🤖</div>
+                <div>
+                    <div><strong id="northName">Rival</strong> · <span id="aiScoreTop">0</span> pts</div>
+                    <div style="color:#cbd5e1;font-size:0.68rem;">Cartas: <span id="rivalCount">11</span></div>
+                </div>
+            </div>
+            <div class="seat-top-cards" id="northCards"></div>
+        </div>
+
+        <!-- Meio da Mesa -->
+        <div class="table-middle">
+            <!-- Assento Oeste -->
+            <div class="side-seat">
+                <div class="deck-card-ui" style="height:60px;width:44px;" id="mortoLeftCount">11</div>
+                <div class="seat-box" style="flex-direction:column;align-items:flex-start;gap:2px;">
+                    <strong id="westLabel">Mortos</strong>
+                    <span id="mortosTxt">2 disponíveis</span>
+                </div>
+            </div>
+
+            <!-- Centro: Jogos do Rival + Monte/Lixo + Seus Jogos -->
+            <div class="felt-center">
+                <div id="aiMelds" class="meld-strip"><span class="muted">Jogos do rival aparecerão aqui.</span></div>
+
+                <div class="center-piles-bar">
+                    <div class="pile-click" onclick="drawDeck()">
+                        <div class="deck-card-ui" id="deckCount">60</div>
+                        <div><strong>Monte</strong><div style="font-size:0.66rem;color:#fde68a;">Comprar</div></div>
+                    </div>
+                    <div id="statusBar" class="status-text">Sua vez! 30s para comprar.</div>
+                    <div class="pile-click" onclick="drawDiscard()">
+                        <div class="deck-card-ui" id="discardTopBox" style="background:#fff;">-</div>
+                        <div><strong id="discardCountLbl">Lixo (1)</strong><div style="font-size:0.66rem;color:#fde68a;">Pegar tudo</div></div>
+                    </div>
+                </div>
+
+                <div id="playerMelds" class="meld-strip"><span class="muted">Seus jogos baixados aparecerão aqui.</span></div>
+            </div>
+
+            <!-- Assento Leste -->
+            <div class="side-seat">
+                <div class="deck-card-ui" style="height:60px;width:44px;" id="handCountSide">11</div>
+                <div class="seat-box" style="flex-direction:column;align-items:flex-start;gap:2px;">
+                    <strong id="eastLabel">Sua Mão</strong>
+                    <span id="markedLabel">Nenhum marcado</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé -->
+        <div class="bottom-area">
+            <div class="score-box">
+                <div class="hdr">TOTAL SCORES</div>
+                <div style="display:flex;justify-content:space-between;"><span id="playerNameLbl">Você</span><strong id="pScore">0</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span id="rivalNameLbl">Rival</span><strong id="aiScore">0</strong></div>
+                <div style="display:flex;justify-content:space-between;color:#cbd5e1;font-size:0.68rem;margin-top:4px;">
+                    <span>Seu morto:</span><span id="pMortoTxt">Não</span>
+                </div>
+            </div>
+
+            <div class="hand-center">
+                <div id="playerHand" class="hand-row"></div>
+            </div>
+
+            <div class="actions-col">
+                <button id="btnMonte" class="act-btn b-green" onclick="drawDeck()">Monte</button>
+                <button id="btnLixo" class="act-btn b-orange" onclick="drawDiscard()">Pegar Lixo</button>
+                <button id="btnBaixar" class="act-btn b-blue" onclick="createMeld()">Baixar Jogo</button>
+                <button id="btnEncaixar" class="act-btn b-amber" onclick="addToMarked()">Encaixar</button>
+                <button id="btnDescartar" class="act-btn b-red" onclick="discardSelected()">Descartar</button>
+                <button class="act-btn b-slate" onclick="sortHand('suit')">Ord. Naipe</button>
             </div>
         </div>
     </div>
 
     <script src="buraco-core.js"></script>
     <script>
-        const PLATFORM = 'pc';
-        let sess = null;
-        let roomInfo = null;
-        let game = null;
-        let cardSeq = 1;
-        let meldSeq = 1;
-        let secondsLeft = TURN_TIME_NORMAL;
-        let timerInterval = null;
-        let aiTimeout = null;
+        let sess = null, roomInfo = null, game = null;
+        let cardSeq = 1, meldSeq = 1, secondsLeft = TURN_TIME_NORMAL;
+        let timerInterval = null, aiTimeout = null;
 
-        (function startPage() {
+        (function boot() {
             sess = getSessao();
-            if (!sess || !sess.user) {
-                window.location.href = 'index.html';
-                return;
-            }
-            roomInfo = lerMesaAtiva() || {
-                nome: 'Mesa Rápida',
-                capacidade: 2,
-                modo: 'bot',
-                apelido: sess.user.apelido
-            };
+            if (!sess || !sess.user) { window.location.href = 'index.html'; return; }
+            roomInfo = lerMesaAtiva() || { nome: 'Mesa PC', capacidade: 2, modo: 'bot', apelido: sess.user.apelido };
             iniciarMonitorInatividade();
-            document.getElementById('roomBadge').textContent =
-                `${roomInfo.nome} (${roomInfo.capacidade}P · ${roomInfo.modo.toUpperCase()})`;
-            document.getElementById('rivalLabel').textContent =
-                roomInfo.modo === 'pvp' ? '👤 Adversário' : '🤖 Bot';
+            document.getElementById('roomTitle').textContent = `${roomInfo.nome} (${roomInfo.capacidade}P · ${roomInfo.modo.toUpperCase()})`;
+            document.getElementById('playerNameLbl').textContent = sess.user.apelido;
+            document.getElementById('northName').textContent = roomInfo.modo === 'pvp' ? 'Adversário' : 'Bot';
+            document.getElementById('rivalNameLbl').textContent = roomInfo.modo === 'pvp' ? 'Adversário' : 'Bot';
             initMatch();
         })();
 
-        function addMsg(t) {
-            game.logs.unshift(t);
-            if (game.logs.length > 20) game.logs.pop();
-        }
-
-        function makeDeckLocal() {
-            const d = createDeck().map(c => ({ ...c, id: cardSeq++ }));
-            return d;
-        }
-
         function initMatch() {
-            clearInterval(timerInterval);
-            clearTimeout(aiTimeout);
-            cardSeq = 1;
-            meldSeq = 1;
-            const deck = makeDeckLocal();
-            const pHand = deck.splice(0, 11);
-            const aiHand = deck.splice(0, 11);
-            const m1 = deck.splice(0, 11);
-            const m2 = deck.splice(0, 11);
-            const firstD = deck.pop();
-
+            clearInterval(timerInterval); clearTimeout(aiTimeout);
+            cardSeq = 1; meldSeq = 1;
+            const deck = createDeck().map(c => ({ ...c, id: cardSeq++ }));
             game = {
                 deck,
-                discard: firstD ? [firstD] : [],
-                mortos: [m1, m2],
-                pHand,
-                aiHand,
-                pMelds: [],
-                aiMelds: [],
-                pMorto: false,
-                aiMorto: false,
+                discard: [deck.pop()],
+                mortos: [deck.splice(0, 11), deck.splice(0, 11)],
+                pHand: deck.splice(0, 11),
+                aiHand: deck.splice(0, 11),
+                pMelds: [], aiMelds: [],
+                pMorto: false, aiMorto: false,
                 selectedIds: new Set(),
                 selectedMeldId: null,
-                turn: 'player',
-                phase: 'draw',
-                over: false,
-                logs: [`Partida iniciada em ${roomInfo.nome} (${roomInfo.capacidade} jogadores).`]
+                turn: 'player', phase: 'draw', over: false
             };
             sortArrayBySuit(game.pHand);
             resetTimer(TURN_TIME_NORMAL);
-            setStatus('Sua vez! Você tem 30s para comprar do monte ou pegar o lixo.');
+            setStatus('Sua vez! 30s para comprar do monte ou pegar o lixo.');
             render();
         }
 
@@ -363,15 +453,10 @@
             updateTimerUI();
             clearInterval(timerInterval);
             timerInterval = setInterval(() => {
-                if (game.over) {
-                    clearInterval(timerInterval);
-                    return;
-                }
+                if (game.over) { clearInterval(timerInterval); return; }
                 secondsLeft -= 1;
                 updateTimerUI();
-                if (secondsLeft <= 0) {
-                    handleTurnTimeout();
-                }
+                if (secondsLeft <= 0) handleTimeout();
             }, 1000);
         }
 
@@ -381,29 +466,19 @@
             el.classList.toggle('danger', secondsLeft <= 8);
         }
 
-        function handleTurnTimeout() {
+        function handleTimeout() {
             clearInterval(timerInterval);
             if (game.turn === 'player') {
-                if (game.phase === 'draw' && game.deck.length > 0) {
-                    game.pHand.push(game.deck.pop());
-                }
-                if (game.pHand.length > 0) {
-                    const dropped = game.pHand.pop();
-                    game.discard.push(dropped);
-                    addMsg(`Tempo esgotado! Descarte automático de ${dropped.rank}${SUIT_SYMBOLS[dropped.suit]}.`);
-                } else {
-                    addMsg('Tempo esgotado! Vez passada automaticamente.');
-                }
+                if (game.phase === 'draw' && game.deck.length > 0) game.pHand.push(game.deck.pop());
+                if (game.pHand.length > 0) game.discard.push(game.pHand.pop());
                 game.selectedIds.clear();
-                game.turn = 'ai';
-                game.phase = 'draw';
+                game.turn = 'ai'; game.phase = 'draw';
                 resetTimer(TURN_TIME_NORMAL);
-                setStatus('Tempo encerrado! Vez do próximo jogador...');
+                setStatus('Tempo esgotado! Vez passada ao próximo jogador.');
                 render();
                 aiTimeout = setTimeout(runAiTurn, 600);
             } else {
-                game.turn = 'player';
-                game.phase = 'draw';
+                game.turn = 'player'; game.phase = 'draw';
                 resetTimer(TURN_TIME_NORMAL);
                 setStatus('Sua vez! (30s)');
                 render();
@@ -412,13 +487,10 @@
 
         function drawDeck() {
             registrarAtividade();
-            if (game.over || game.turn !== 'player' || game.phase !== 'draw') return;
-            if (game.deck.length === 0) return;
-            const c = game.deck.pop();
-            game.pHand.push(c);
+            if (game.over || game.turn !== 'player' || game.phase !== 'draw' || game.deck.length === 0) return;
+            game.pHand.push(game.deck.pop());
             game.phase = 'play';
-            addMsg(`Você comprou ${c.rank}${SUIT_SYMBOLS[c.suit]}.`);
-            setStatus('Baixe jogos, encaixe ou descarte 1 carta antes do tempo acabar.');
+            setStatus('Você comprou do monte. Baixe, encaixe ou descarte.');
             render();
         }
 
@@ -427,10 +499,7 @@
             if (game.over || game.turn !== 'player' || game.phase !== 'draw' || game.discard.length === 0) return;
             const top = game.discard[game.discard.length - 1];
             const meldCards = findValidMeldWithDiscard(top, game.pHand);
-            if (!meldCards) {
-                setStatus('Você só pode pegar o lixo se formar jogo válido de 3+ cartas com o topo.');
-                return;
-            }
+            if (!meldCards) { setStatus('Você só pode pegar o lixo se formar jogo de 3+ cartas com o topo.'); return; }
             game.discard.pop();
             const rest = game.discard.splice(0, game.discard.length);
             const usedIds = new Set(meldCards.filter(x => x.id !== top.id).map(x => x.id));
@@ -442,8 +511,7 @@
             game.selectedIds.clear();
             game.phase = 'play';
             resetTimer(TURN_TIME_DISCARD);
-            addMsg(`Você pegou o lixo (${top.rank}${SUIT_SYMBOLS[top.suit]}) — 45s para jogar.`);
-            setStatus('Lixo pego! Você ganhou 45 segundos para baixar, encaixar ou descartar.');
+            setStatus('Lixo pego! 45s para jogar.');
             checkMorto('player');
             render();
         }
@@ -461,23 +529,20 @@
             if (game.over || game.turn !== 'player' || game.phase !== 'play') return;
             const sel = game.pHand.filter(c => game.selectedIds.has(c.id));
             const chk = analyzeMeld(sel);
-            if (!chk.valid) {
-                setStatus('Jogada inválida: ' + chk.reason);
-                return;
-            }
+            if (!chk.valid) { setStatus(chk.reason); return; }
             game.pHand = game.pHand.filter(c => !game.selectedIds.has(c.id));
             game.selectedIds.clear();
             const nm = { id: meldSeq++, cards: sortMeldCards(sel) };
             game.pMelds.push(nm);
             game.selectedMeldId = nm.id;
-            addMsg(`Você baixou um jogo com ${sel.length} cartas.`);
+            setStatus('Jogo baixado na mesa.');
             checkMorto('player');
             render();
         }
 
         function selectMeld(id) {
             registrarAtividade();
-            game.selectedMeldId = (game.selectedMeldId === id) ? null : id;
+            game.selectedMeldId = game.selectedMeldId === id ? null : id;
             render();
         }
 
@@ -485,18 +550,14 @@
             registrarAtividade();
             if (game.over || game.turn !== 'player' || game.phase !== 'play' || game.selectedMeldId === null) return;
             const meld = game.pMelds.find(m => m.id === game.selectedMeldId);
-            if (!meld) return;
             const sel = game.pHand.filter(c => game.selectedIds.has(c.id));
-            if (sel.length === 0) return;
+            if (!meld || sel.length === 0) return;
             const chk = analyzeMeld([...meld.cards, ...sel]);
-            if (!chk.valid) {
-                setStatus('Não encaixa: ' + chk.reason);
-                return;
-            }
+            if (!chk.valid) { setStatus(chk.reason); return; }
             meld.cards = sortMeldCards([...meld.cards, ...sel]);
             game.pHand = game.pHand.filter(c => !game.selectedIds.has(c.id));
             game.selectedIds.clear();
-            addMsg(`Você encaixou ${sel.length} carta(s).`);
+            setStatus('Carta(s) encaixada(s).');
             checkMorto('player');
             render();
         }
@@ -507,15 +568,12 @@
             const [id] = Array.from(game.selectedIds);
             const idx = game.pHand.findIndex(c => c.id === id);
             if (idx === -1) return;
-            const [drop] = game.pHand.splice(idx, 1);
-            game.discard.push(drop);
+            game.discard.push(game.pHand.splice(idx, 1)[0]);
             game.selectedIds.clear();
-            addMsg(`Você descartou ${drop.rank}${SUIT_SYMBOLS[drop.suit]}.`);
             if (checkMorto('player')) { render(); return; }
-            game.turn = 'ai';
-            game.phase = 'draw';
+            game.turn = 'ai'; game.phase = 'draw';
             resetTimer(TURN_TIME_NORMAL);
-            setStatus('Vez do próximo jogador...');
+            setStatus('Vez do rival...');
             render();
             aiTimeout = setTimeout(runAiTurn, 650);
         }
@@ -530,12 +588,11 @@
                     hand.push(...game.mortos.pop());
                     if (isP) { game.pMorto = true; sortArrayBySuit(game.pHand); }
                     else game.aiMorto = true;
-                    addMsg(`${isP ? 'Você' : 'Rival'} pegou o morto!`);
+                    setStatus(`${isP ? 'Você' : 'Rival'} pegou o morto!`);
                     return false;
                 } else if (melds.some(m => m.cards.length >= 7)) {
-                    game.over = true;
-                    clearInterval(timerInterval);
-                    setStatus(`Fim de rodada! ${isP ? 'Você' : 'Rival'} bateu!`);
+                    game.over = true; clearInterval(timerInterval);
+                    setStatus(`Fim de jogo! ${isP ? 'Você' : 'Rival'} bateu!`);
                     return true;
                 }
             }
@@ -544,27 +601,19 @@
 
         function runAiTurn() {
             if (game.over) return;
-            if (game.deck.length > 0) {
-                game.aiHand.push(game.deck.pop());
-            }
+            if (game.deck.length > 0) game.aiHand.push(game.deck.pop());
             const found = findAiMeld(game.aiHand);
             if (found) {
                 const ids = new Set(found.map(c => c.id));
                 game.aiHand = game.aiHand.filter(c => !ids.has(c.id));
                 game.aiMelds.push({ id: meldSeq++, cards: sortMeldCards(found) });
-                addMsg('Rival baixou um jogo.');
                 if (checkMorto('ai')) { render(); return; }
             }
-            if (game.aiHand.length > 0) {
-                const drop = game.aiHand.pop();
-                game.discard.push(drop);
-                addMsg(`Rival descartou ${drop.rank}${SUIT_SYMBOLS[drop.suit]}.`);
-                if (checkMorto('ai')) { render(); return; }
-            }
-            game.turn = 'player';
-            game.phase = 'draw';
+            if (game.aiHand.length > 0) game.discard.push(game.aiHand.pop());
+            if (checkMorto('ai')) { render(); return; }
+            game.turn = 'player'; game.phase = 'draw';
             resetTimer(TURN_TIME_NORMAL);
-            setStatus('Sua vez! Você tem 30s para comprar.');
+            setStatus('Sua vez! 30s para comprar.');
             render();
         }
 
@@ -575,67 +624,63 @@
             render();
         }
 
+        function renderMeldPC(m, clickable) {
+            const cs = getCanastraStatus(m);
+            const bonus = cs === 'limpa' ? '+200' : cs === 'suja' ? '+100' : '';
+            const selCls = (clickable && game.selectedMeldId === m.id) ? 'selected-meld' : '';
+            const clickAttr = clickable ? `onclick="selectMeld(${m.id})"` : '';
+            const cardsHtml = m.cards.map(c => {
+                const col = SUIT_COLORS[c.suit];
+                return `<div class="meld-card ${col}"><span class="rk">${c.rank}</span><span class="st">${SUIT_SYMBOLS[c.suit]}</span></div>`;
+            }).join('');
+            const bHtml = bonus ? `<div class="bonus-tag ${cs}">${bonus}</div>` : '';
+            return `<div class="meld-group ${selCls}" ${clickAttr}><div class="meld-cards-row">${cardsHtml}</div>${bHtml}</div>`;
+        }
+
         function render() {
-            document.getElementById('pScore').textContent = calculateScore(game.pMelds, [], true, false).total;
-            document.getElementById('aiScore').textContent = calculateScore(game.aiMelds, [], true, false).total;
-            document.getElementById('rivalCardsCount').textContent = `${game.aiHand.length} cartas`;
-            document.getElementById('mortosCount').textContent = game.mortos.length;
+            const pPts = calculateScore(game.pMelds, [], true, false).total;
+            const aPts = calculateScore(game.aiMelds, [], true, false).total;
+            document.getElementById('pScore').textContent = pPts;
+            document.getElementById('aiScore').textContent = aPts;
+            document.getElementById('aiScoreTop').textContent = aPts;
+            document.getElementById('rivalCount').textContent = game.aiHand.length;
             document.getElementById('deckCount').textContent = game.deck.length;
-            document.getElementById('discardCount').textContent = game.discard.length;
-            document.getElementById('handCount').textContent = game.pHand.length;
-            document.getElementById('selCount').textContent = `${game.selectedIds.size} sel.`;
+            document.getElementById('discardCountLbl').textContent = `Lixo (${game.discard.length})`;
+            document.getElementById('mortosTxt').textContent = `${game.mortos.length} disponíveis`;
+            document.getElementById('mortoLeftCount').textContent = game.mortos.length > 0 ? game.mortos[0].length : 0;
+            document.getElementById('handCountSide').textContent = game.pHand.length;
             document.getElementById('pMortoTxt').textContent = game.pMorto ? 'Sim' : 'Não';
-            document.getElementById('aiMortoTxt').textContent = game.aiMorto ? 'Sim' : 'Não';
 
-            document.getElementById('mortosRow').innerHTML = game.mortos.map(m => `<div class="card-back-mini" title="${m.length} cartas"></div>`).join('');
+            document.getElementById('northCards').innerHTML = Array.from({ length: Math.min(6, game.aiHand.length) }, () => `<div class="mini-back"></div>`).join('');
 
-            const dEl = document.getElementById('discardArea');
-            if (game.discard.length === 0) {
-                dEl.innerHTML = `<span class="muted">Vazio</span>`;
+            const top = game.discard.length > 0 ? game.discard[game.discard.length - 1] : null;
+            const dBox = document.getElementById('discardTopBox');
+            if (top) {
+                dBox.style.color = SUIT_COLORS[top.suit] === 'red' ? '#dc2626' : '#0f172a';
+                dBox.textContent = `${top.rank}${SUIT_SYMBOLS[top.suit]}`;
             } else {
-                const top = game.discard[game.discard.length - 1];
-                const under = game.discard.length > 1 ? `<div class="card-back-mini" style="margin-right:6px;"></div>` : '';
-                dEl.innerHTML = under + createCardHTML(top);
+                dBox.style.color = '#64748b';
+                dBox.textContent = '-';
             }
 
-            document.getElementById('aiMelds').innerHTML = game.aiMelds.length === 0
-                ? `<span class="muted">Nenhum jogo na mesa.</span>`
-                : game.aiMelds.map(m => {
-                    const cs = getCanastraStatus(m);
-                    const b = cs ? `<span class="canastra-badge ${cs}">${cs.toUpperCase()}</span>` : '';
-                    return `<div class="meld-group">${m.cards.map(c => createCardHTML(c, 'meld-card')).join('')}${b}</div>`;
-                }).join('');
+            document.getElementById('aiMelds').innerHTML = game.aiMelds.length
+                ? game.aiMelds.map(m => renderMeldPC(m, false)).join('')
+                : `<span class="muted">Jogos do rival aparecerão aqui.</span>`;
 
             const mIdx = game.pMelds.findIndex(m => m.id === game.selectedMeldId);
             document.getElementById('markedLabel').textContent = mIdx !== -1 ? `Jogo #${mIdx + 1} marcado` : 'Nenhum marcado';
 
-            document.getElementById('playerMelds').innerHTML = game.pMelds.length === 0
-                ? `<span class="muted">Você ainda não baixou jogos.</span>`
-                : game.pMelds.map(m => {
-                    const cs = getCanastraStatus(m);
-                    const b = cs ? `<span class="canastra-badge ${cs}">${cs.toUpperCase()}</span>` : '';
-                    const selCls = game.selectedMeldId === m.id ? 'selected-meld' : '';
-                    return `<div class="meld-group ${selCls}" onclick="selectMeld(${m.id})">${m.cards.map(c => createCardHTML(c, 'meld-card')).join('')}${b}</div>`;
-                }).join('');
+            document.getElementById('playerMelds').innerHTML = game.pMelds.length
+                ? game.pMelds.map(m => renderMeldPC(m, true)).join('')
+                : `<span class="muted">Seus jogos baixados aparecerão aqui.</span>`;
 
-            const total = game.pHand.length;
-            const maxAngle = PLATFORM === 'android' ? Math.min(12, Math.max(4, total * 1.1)) : Math.min(24, Math.max(6, total * 1.9));
-            const arcDepth = PLATFORM === 'android' ? Math.min(10, Math.max(3, total * 0.8)) : Math.min(20, Math.max(6, total * 1.4));
-            const overlap = PLATFORM === 'android' ? -28 : -22;
-
-            document.getElementById('playerHand').innerHTML = game.pHand.map((c, idx) => {
+            document.getElementById('playerHand').innerHTML = game.pHand.map(c => {
                 const isSel = game.selectedIds.has(c.id);
-                const norm = total > 1 ? (idx / (total - 1)) * 2 - 1 : 0;
-                const ang = (norm * maxAngle).toFixed(2);
-                const y = (norm * norm * arcDepth).toFixed(2);
-                return `<div class="fan-slot ${isSel ? 'is-selected' : ''}" style="--fan-angle:${ang}deg;--fan-y:${y}px;--fan-z:${idx + 1};--fan-overlap:${overlap}px;">${createCardHTML(c, isSel ? 'selected' : '', `onclick="toggleCard(${c.id})"`)}</div>`;
+                return createCardHTML(c, isSel ? 'selected' : '', `onclick="toggleCard(${c.id})"`);
             }).join('');
-
-            document.getElementById('logList').innerHTML = game.logs.map(l => `<li>${l}</li>`).join('');
 
             const isDraw = !game.over && game.turn === 'player' && game.phase === 'draw';
             const isPlay = !game.over && game.turn === 'player' && game.phase === 'play';
-            const top = game.discard.length > 0 ? game.discard[game.discard.length - 1] : null;
             document.getElementById('btnMonte').disabled = !isDraw;
             document.getElementById('btnLixo').disabled = !(isDraw && top && findValidMeldWithDiscard(top, game.pHand));
             document.getElementById('btnBaixar').disabled = !(isPlay && game.selectedIds.size >= 3);
@@ -644,8 +689,6 @@
         }
 
         function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
-        function openRules() { document.getElementById('rulesModal').classList.add('open'); }
-        function closeRules() { document.getElementById('rulesModal').classList.remove('open'); }
     </script>
 </body>
 </html>
